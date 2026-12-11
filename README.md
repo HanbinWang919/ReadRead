@@ -5,6 +5,10 @@
 <h1 align="center">ReadRead</h1>
 
 <p align="center">
+  <b>简体中文</b> | <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   完全本地离线、低内存占用的 Windows 多格式中文语音阅读器，原生支持扫描版 PDF 离线 OCR 与 AI 直接调用（CLI / HTTP / MCP）。
 </p>
 

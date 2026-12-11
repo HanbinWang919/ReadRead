@@ -1,5 +1,7 @@
 # ReadRead — AI 直接调用说明
 
+**简体中文** | [English](AI_USAGE.en.md)
+
 本目录同时提供 **桌面阅读器 (`ReadRead.exe`)** 与 **AI/命令行/MCP 入口 (`readread-cli.exe`)**，完全本地离线运行，无需联网、无需管理员权限。
 
 ---

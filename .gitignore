@@ -1,0 +1,22 @@
+# Build & runtime outputs
+bin/
+obj/
+pub_gui/
+pub_cli/
+*.exe
+*.zip
+*.wav
+
+# Local runtime state & third-party offline voice binaries (fetched via scripts/setup-voices.ps1)
+data/
+adapter/
+voices/
+downloads/
+
+# IDE & OS files
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+.DS_Store

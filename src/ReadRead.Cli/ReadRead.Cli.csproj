@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>readread-cli</AssemblyName>
+    <RootNamespace>ReadRead.Cli</RootNamespace>
+    <Version>1.0.0</Version>
+    <Description>ReadRead 命令行 / GUI 遥控 / MCP Server 工具（专为 AI 调用设计）</Description>
+    <ApplicationIcon>..\ReadRead\Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="PdfPig" Version="0.1.10" />
+    <PackageReference Include="System.Speech" Version="8.0.0" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+    <PackageReference Include="VersOne.Epub" Version="3.3.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ReadRead\Models\ReaderModels.cs" Link="Shared\ReaderModels.cs" />
+    <Compile Include="..\ReadRead\Services\SentenceSplitter.cs" Link="Shared\SentenceSplitter.cs" />
+    <Compile Include="..\ReadRead\Services\NaturalVoiceEngine.cs" Link="Shared\NaturalVoiceEngine.cs" />
+    <Compile Include="..\ReadRead\Services\DocumentLoader.cs" Link="Shared\DocumentLoader.cs" />
+    <Compile Include="..\ReadRead\Services\AudioPlayerService.cs" Link="Shared\AudioPlayerService.cs" />
+  </ItemGroup>
+</Project>

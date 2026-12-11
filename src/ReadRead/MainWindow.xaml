@@ -1,0 +1,317 @@
+<Window x:Class="ReadRead.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ReadRead · 本地离线中文语音阅读器"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1120" Height="740"
+        MinWidth="840" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgWindow}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Closing="Window_Closing">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶部工具栏 -->
+        <Border Grid.Row="0" Background="{DynamicResource BgSurface}"
+                BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1"
+                Padding="12,8">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Button x:Name="BtnToggleSidebar" Content="☰ 目录" Style="{StaticResource FlatButton}"
+                            Click="BtnToggleSidebar_Click" Margin="0,0,8,0" ToolTip="显示/隐藏左侧目录栏"/>
+                    <Button x:Name="BtnOpenFile" Content="📂 打开文档" Style="{StaticResource PrimaryButton}"
+                            Click="BtnOpenFile_Click" Margin="0,0,12,0" ToolTip="打开 PDF / EPUB / DOCX / TXT / MD (Ctrl+O)"/>
+
+                    <TextBlock Text="音色：" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Margin="0,0,4,0"/>
+                    <ComboBox x:Name="CmbVoice" Width="235" Height="30" VerticalContentAlignment="Center"
+                              SelectionChanged="CmbVoice_SelectionChanged" Margin="0,0,12,0"/>
+
+                    <CheckBox x:Name="ChkAutoOcr" Content="扫描PDF自动OCR" VerticalAlignment="Center"
+                              Foreground="{DynamicResource TextPrimary}"
+                              ToolTip="当 PDF 页面为纯图片扫描件时，自动使用 Windows 本地离线中文 OCR 识别文字"
+                              Checked="ChkAutoOcr_Changed" Unchecked="ChkAutoOcr_Changed" Margin="0,0,10,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="A-" Style="{StaticResource FlatButton}" Width="36" Click="BtnFontSmaller_Click" Margin="0,0,4,0" ToolTip="减小字号"/>
+                    <Button Content="A+" Style="{StaticResource FlatButton}" Width="36" Click="BtnFontLarger_Click" Margin="0,0,8,0" ToolTip="增大字号"/>
+                    <Button x:Name="BtnTheme" Content="🌙 深色" Style="{StaticResource FlatButton}" Click="BtnTheme_Click" ToolTip="切换护眼浅色 / 夜间深色模式"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 主内容区 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="260"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧目录与最近阅读 -->
+            <Border x:Name="SidebarBorder" Grid.Column="0" Background="{DynamicResource BgSidebar}"
+                    BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,1,0">
+                <TabControl x:Name="SidebarTabs" Background="Transparent" BorderThickness="0" Padding="6">
+                    <TabItem Header="目录 / 页码">
+                        <ListBox x:Name="LstSections"
+                                 Background="Transparent" BorderThickness="0"
+                                 Foreground="{DynamicResource TextPrimary}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 SelectionChanged="LstSections_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="8,6" Margin="0,1" CornerRadius="4">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding SentenceCount, StringFormat={}{0}句}"
+                                                       Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                                                       VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis"
+                                                       FontSize="13" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+
+                    <TabItem Header="最近阅读">
+                        <ListBox x:Name="LstRecent"
+                                 Background="Transparent" BorderThickness="0"
+                                 Foreground="{DynamicResource TextPrimary}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 MouseDoubleClick="LstRecent_MouseDoubleClick">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="8,7" Margin="0,2" CornerRadius="5"
+                                            Background="{DynamicResource BgSurface}"
+                                            BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="13"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding FilePath}"/>
+                                            <TextBlock Text="{Binding ProgressText}" FontSize="11.5"
+                                                       Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <!-- 右侧阅读正文区 -->
+            <Grid Grid.Column="1" Background="{DynamicResource BgReader}">
+                <!-- 文档标题条 -->
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border x:Name="DocHeaderBar" Grid.Row="0" Visibility="Collapsed"
+                        Background="{DynamicResource BgSurface}"
+                        BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1"
+                        Padding="16,7">
+                    <DockPanel>
+                        <TextBlock x:Name="TxtDocMeta" DockPanel.Dock="Right"
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="12" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtDocTitle" FontWeight="SemiBold" FontSize="14"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- 句子虚拟化阅读列表 -->
+                <ListBox x:Name="LstSentences" Grid.Row="1"
+                         Background="Transparent" BorderThickness="0"
+                         Padding="18,12"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.CanContentScroll="True"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling"
+                         VirtualizingPanel.ScrollUnit="Pixel"
+                         MouseDoubleClick="LstSentences_MouseDoubleClick">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,2"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <!-- 章节 / 页码小标题 -->
+                                <TextBlock Text="{Binding SectionTitle}"
+                                           FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           Margin="10,12,10,4">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsFirstInSection}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!-- 正文句块 -->
+                                <Border x:Name="SentenceCard" CornerRadius="6" Padding="12,7" Cursor="Hand"
+                                        BorderThickness="3,0,0,0" BorderBrush="Transparent" Background="Transparent">
+                                    <TextBlock Text="{Binding Text}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="28"
+                                               Foreground="{DynamicResource TextPrimary}"
+                                               FontSize="{Binding DataContext.ReaderFontSize, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </Border>
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                    <Setter TargetName="SentenceCard" Property="Background" Value="{DynamicResource BgPlaying}"/>
+                                    <Setter TargetName="SentenceCard" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="SentenceCard" Property="Background" Value="{DynamicResource BgHover}"/>
+                                </Trigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- 欢迎空态引导 -->
+                <StackPanel x:Name="EmptyPlaceholder" Grid.Row="1"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Margin="32">
+                    <Image Source="pack://application:,,,/Assets/logo.png" Width="96" Height="96"
+                           HorizontalAlignment="Center" Margin="0,0,0,10"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                    <TextBlock Text="ReadRead" FontSize="26" FontWeight="Bold"
+                               HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                    <TextBlock Text="本地离线多格式中文语音阅读器" FontSize="14" Foreground="{DynamicResource AccentBrush}"
+                               HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                    <TextBlock Text="将 PDF / EPUB / DOCX / TXT / Markdown / HTML 文件直接拖入此窗口，或点击左上角“打开文档”"
+                               FontSize="14" Foreground="{DynamicResource TextSecondary}"
+                               HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,18"/>
+                    <Border Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderSubtle}"
+                            BorderThickness="1" CornerRadius="10" Padding="20,14" MaxWidth="540">
+                        <StackPanel>
+                            <TextBlock Text="• 完全本地离线运行：内置微软离线自然语音（晓晓 / 云希），无需联网、免注册" FontSize="13" Margin="0,3"/>
+                            <TextBlock Text="• 支持任意中文 PDF：文字版精准去断行，扫描图片版自动本地离线 OCR 识别" FontSize="13" Margin="0,3"/>
+                            <TextBlock Text="• 快捷操作：双击任意句子立即朗读 ｜ 空格键 暂停/继续 ｜ ← / → 上下句" FontSize="13" Margin="0,3"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Content="📂 选择文档开始听读" Style="{StaticResource PrimaryButton}"
+                            Margin="0,20,0,0" HorizontalAlignment="Center" Padding="22,9" FontSize="14"
+                            Click="BtnOpenFile_Click"/>
+                </StackPanel>
+
+                <!-- 加载与 OCR 进度遮罩 -->
+                <Border x:Name="LoadingOverlay" Grid.Row="1" Visibility="Collapsed"
+                        Background="#B0000000">
+                    <Border Background="{DynamicResource BgSurface}" CornerRadius="10"
+                            Padding="26,20" HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtLoadingTitle" Text="正在解析文档..." FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <ProgressBar x:Name="ProgLoading" Height="10" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,10"/>
+                            <DockPanel>
+                                <Button Content="取消" Style="{StaticResource FlatButton}" DockPanel.Dock="Right"
+                                        Click="BtnCancelLoad_Click"/>
+                                <TextBlock x:Name="TxtLoadingDetail" Text="" FontSize="12.5"
+                                           Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- 底部播控条 -->
+        <Border Grid.Row="2" Background="{DynamicResource BgSurface}"
+                BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,1"
+                Padding="14,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 进度条 -->
+                <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                    <TextBlock x:Name="TxtProgress" DockPanel.Dock="Right" Text="0 / 0 句"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                               VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="85" TextAlignment="Right"/>
+                    <Slider x:Name="SldProgress" Minimum="0" Maximum="0" Value="0"
+                            IsMoveToPointEnabled="True" VerticalAlignment="Center"
+                            PreviewMouseLeftButtonDown="SldProgress_DragStarted"
+                            PreviewMouseLeftButtonUp="SldProgress_DragCompleted"/>
+                </DockPanel>
+
+                <!-- 按钮 + 语速 + 音量 + 定时 -->
+                <DockPanel Grid.Row="1" LastChildFill="False">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <Button x:Name="BtnPrevSection" Content="⏮ 上章/页" Style="{StaticResource FlatButton}" Click="BtnPrevSection_Click" Margin="0,0,6,0"/>
+                        <Button x:Name="BtnPrev" Content="◀ 上句" Style="{StaticResource FlatButton}" Click="BtnPrev_Click" Margin="0,0,6,0"/>
+                        <Button x:Name="BtnPlayPause" Content="▶ 朗读" Style="{StaticResource PrimaryButton}" Width="106" Click="BtnPlayPause_Click" Margin="0,0,6,0"/>
+                        <Button x:Name="BtnStop" Content="⏹ 停止" Style="{StaticResource FlatButton}" Click="BtnStop_Click" Margin="0,0,6,0"/>
+                        <Button x:Name="BtnNext" Content="下句 ▶" Style="{StaticResource FlatButton}" Click="BtnNext_Click" Margin="0,0,6,0"/>
+                        <Button x:Name="BtnNextSection" Content="下章/页 ⏭" Style="{StaticResource FlatButton}" Click="BtnNextSection_Click"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <TextBlock Text="语速" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,0,5,0"/>
+                        <Slider x:Name="SldSpeed" Width="95" Minimum="0.5" Maximum="2.5" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                Value="1.0" VerticalAlignment="Center" ValueChanged="SldSpeed_ValueChanged"/>
+                        <TextBlock x:Name="TxtSpeed" Text="1.0x" Width="38" VerticalAlignment="Center" FontSize="12.5" Margin="4,0,12,0"/>
+
+                        <TextBlock Text="🔊" VerticalAlignment="Center" FontSize="13" Margin="0,0,4,0"/>
+                        <Slider x:Name="SldVolume" Width="80" Minimum="0" Maximum="100" Value="90"
+                                VerticalAlignment="Center" ValueChanged="SldVolume_ValueChanged"/>
+                        <TextBlock x:Name="TxtVolume" Text="90%" Width="36" VerticalAlignment="Center" FontSize="12.5" Margin="4,0,12,0"/>
+
+                        <TextBlock Text="定时" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="12.5" Margin="0,0,4,0"/>
+                        <ComboBox x:Name="CmbSleepTimer" Width="84" Height="27" VerticalContentAlignment="Center"
+                                  SelectionChanged="CmbSleepTimer_SelectionChanged">
+                            <ComboBoxItem Content="关闭" Tag="0" IsSelected="True"/>
+                            <ComboBoxItem Content="15分钟" Tag="15"/>
+                            <ComboBoxItem Content="30分钟" Tag="30"/>
+                            <ComboBoxItem Content="60分钟" Tag="60"/>
+                        </ComboBox>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- 底部状态栏 -->
+        <Border Grid.Row="3" Background="{DynamicResource BgSidebar}" Padding="12,4">
+            <DockPanel>
+                <TextBlock x:Name="TxtMemory" DockPanel.Dock="Right" Text="内存: -- MB"
+                           FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TxtSleepRemaining" DockPanel.Dock="Right" Text=""
+                           FontSize="11.5" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                <TextBlock x:Name="TxtStatus" Text="就绪（纯本地离线运行）"
+                           FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

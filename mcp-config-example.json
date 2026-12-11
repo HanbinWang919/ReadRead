@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "readread": {
+      "command": "D:\\Software\\ReadRead\\readread-cli.exe",
+      "args": ["mcp"]
+    }
+  }
+}
